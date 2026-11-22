@@ -684,7 +684,21 @@ class AdsFickle(): #objet ad fickle
              pass
             #self.sound = Sounds(f"sfx/{dataAds.getAdSpecificF(self.name)["soundName"]}.wav")
         self.skippable = dataAds.getAdSpecificF(self.name)["skip"]
-   
+def eventWindowManager(event,ads,state):
+    if state:
+        for i in ads:
+            if isinstance(i, AdsPermanent):
+                i.show().withdraw()
+            if not isinstance(i, AdsPermanent):
+                            i.withdraw()
+    if state == False:
+        for i in ads:
+            if isinstance(i, AdsPermanent):
+                i.show().deiconify()
+                i.show().lift()
+            else:
+                 i.deiconify()
+                 i.lift()
 #app = ctk.CTk()
 pg.mixer.init()
 #app.geometry("800x400")
@@ -707,7 +721,6 @@ pg.mixer.init()
 #soundtest = Sounds("sfx/tester3.wav")
 #soundtest = pg.mixer.Sound("sfx/tester3.wav")
 #soundtest.play()
-
 
 #data1 = DataAds("ads/dataAds(Sheet1).csv") #jsp honestly
 #print(data1.getFishEncyclopedia())

@@ -8,7 +8,7 @@ Chaque frame est une classe, ce qui simplifie la programmation et la rend claire
 
 import customtkinter as ctk
 from classes_Émilie import User, Catch, Timer
-from classe_khadija import ImageConfig, Data, SavingSystem, GifImage,DataAds,Sounds,AdsPermanent,Music,randomAdvertisement, Card
+from classe_khadija import ImageConfig, Data, SavingSystem, GifImage,DataAds,Sounds,AdsPermanent,Music,randomAdvertisement, Card, eventWindowManager
 from PIL import Image, ImageEnhance
 import sys
 import pygame as pg
@@ -192,8 +192,12 @@ class GameScreen(ctk.CTkFrame):
         data1 = DataAds("ads/dataV2.csv")
         self.ad4 = AdsPermanent(self.master,data1,100,100,True,4)
         self.master.after(10000, lambda:randomAdvertisement(self.master))  
-                
 
+        self.windowList = [self.ad4]
+        self.master.bind('<FocusOut>', lambda event: eventWindowManager(event,self.windowList,True))        
+        self.master.bind('<FocusIn>', lambda event: eventWindowManager(event,self.windowList,False))        
+
+    
     ############################
     # La barre d'en haut (menu)#
     ############################
@@ -226,19 +230,25 @@ class GameScreen(ctk.CTkFrame):
     #Colonne gauche, joueur + inventaire#
     #####################################
     def create_panel_option(self):
-        self.window = ctk.CTkToplevel(self.master, fg_color= "white")
+        if hasattr(self, 'window') and self.window.winfo_exists():
+            self.window.destroy()
         
+        self.window = ctk.CTkToplevel(self.master, fg_color= "white")
+        self.window.transient(self.master)
+              
         self.window.geometry(f"140x200+{self.master.winfo_x() + 330}+{self.master.winfo_y() + 20}") 
         self.window.resizable(False,False)
         self.window.overrideredirect(True) # removes the small bar in the top
-        
-
-         #Bouton Stats
+        #self.windowList.append(self.window) breaks everything fix this if u have time
+                    
+            
+        #Bouton Stats
         stats_btn = ctk.CTkButton(self.window, text = 'Stats', command = self.on_stats,fg_color="#5297A8", hover_color="#3773a3", corner_radius=8)
         stats_btn.pack(pady =30)
-         #Bouton Enlever pubs
+        #Bouton Enlever pubs
         pub_btn = ctk.CTkButton(self.window, text = 'Enlever pubs', command = self.on_pubs,fg_color="#5297A8", hover_color="#3773a3", corner_radius=8)
         pub_btn.pack()
+            
         
                            
     def create_pub_panel(self):
@@ -250,22 +260,50 @@ class GameScreen(ctk.CTkFrame):
         self.right_widget.pack(side = 'right',padx= 20)
     # title
         self.header = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 300, height= 50)  
-        self.header.place(x= 140,y=20)
-        self.title_pay = ctk.CTkLabel(self.header, text = f'payement', width= 200, height= 50, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 24))
+        self.header.place(x= 70,y=20)
+        self.title_pay = ctk.CTkLabel(self.header, text = f'payement', width= 350, height= 50, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 24))
         self.title_pay.pack()
+
+        self.header2 = ctk.CTkFrame(self.right_widget,fg_color="#f1f3eb", width= 300, height= 50)  
+        self.header2.place(x= 50,y=320)
+        self.title_pay2 = ctk.CTkLabel(self.header2, text = f'montant', width= 300, height= 50, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 24))
+        self.title_pay2.pack()
+
+    #right side:
+
+        def eventAcceptance(event,status):
+            if status == "pay":
+                pass
+            if status == "cancel":
+                self.on_return_fishing()
+
+        self.imgPayWall = ImageConfig("assets/payImg.png","assets/payImg.png", 300,250 ).getImage()
+        self.imgPayWall_label = ctk.CTkLabel(self.pubs_container, image=self.imgPayWall, text= "")
+        self.imgPayWall_label.place(x= 610,y=65)
+
+        self.pay_button = ctk.CTkButton(self.pubs_container, text="payer",font= ('Comic Sans MS', 16), fg_color= "#f1f3eb",text_color="black", bg_color="black",corner_radius= 0,border_width= 1,hover_color="#eaf5c9",height= 30)
+        self.pay_button.place(x= 610,y=405)
+
+        self.pay_button.bind("<Button-3>", lambda event : eventEntry(event,"pay")) # if when interacted with this button or entry and the player pressed on return do event        
+
+        self.cancel_button = ctk.CTkButton(self.pubs_container, text="annuler",font= ('Comic Sans MS', 16), fg_color= "#f1f3eb",text_color="black", bg_color="black",corner_radius= 0,border_width= 1,hover_color="#f5d0c9",height= 30)
+        self.cancel_button.place(x= 770,y=405)
+
+        self.cancel_button.bind("<Button-1>", lambda event : eventAcceptance(event,"cancel")) # if when interacted with this button or entry and the player pressed on return do event        
+        
 
     # options bouton
     # sub titles
         self.header_option = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 350, height= 50)  
-        self.header_option.place(x= 20,y=120)
+        self.header_option.place(x= 70,y=100)
         self.name_text = ctk.CTkLabel(self.header_option, text = f'type de carte', width= 150, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 16))
         self.name_text.pack()
 
-        self.option_button = ctk.CTkOptionMenu(self.left_widget, values=["MasterCard", "Visa", "PayPal"], command= cardUser.setId, button_color='white', fg_color="#e6e7e1", text_color='black')
-        self.option_button.place(x= 20,y=165)
+        self.option_button = ctk.CTkOptionMenu(self.left_widget, values=["MasterCard", "Visa", "PayPal"], command= cardUser.setId, button_color='white', fg_color="#e6e7e1", text_color='black', width = 150)
+        self.option_button.place(x= 70,y=145)
     # sub titles
         self.header_name = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 300, height= 50)  
-        self.header_name.place(x= 20,y=210)
+        self.header_name.place(x= 70,y=190)
         self.name_text = ctk.CTkLabel(self.header_name, text = f'name', width= 150, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 18))
         self.name_text.pack()
 
@@ -273,31 +311,82 @@ class GameScreen(ctk.CTkFrame):
             if entry == "name":
                  # gets the string and removes extra spaces 
                 cardUser.setName(self.entry_name.get().strip())
-                print("entered name")
+                self.entry_name.configure(text_color= 'green')
             if entry == "family":
                 cardUser.setFamily(self.entry_family.get().strip())
-                print("entered family")
-        self.entry_name = ctk.CTkEntry(self.left_widget, placeholder_text='votre nom: ...' )
-        self.entry_name.place(x= 20,y=265)
+                self.entry_family.configure(text_color= 'green')
+            if entry == "number":
+                cardUser.setNumber(self.entry_nb.get().strip())
+                self.entry_nb.configure(text_color= 'green')
+            if entry == "MM":
+                self.cardDate = self.entry_MM.get().strip()
+                self.entry_MM.configure(text_color= 'green') 
+                self.month = True
+            if entry == "YY":
+                self.cardDate += self.entry_YY.get().strip()
+                self.entry_YY.configure(text_color= 'green') 
+                self.year = True
+            if entry == "postal":
+                cardUser.setPostal(self.entry_postal.get().strip())
+                self.entry_postal.configure(text_color= 'green')
+            if hasattr(self,'month') and hasattr(self,'year') and hasattr(self,'cardDate'):
+                cardUser.setExpiration(self.cardDate)
+            
+        self.entry_name = ctk.CTkEntry(self.left_widget, placeholder_text='votre nom: ...', justify= 'center', width = 150 )
+        self.entry_name.place(x= 70,y=245)
         self.entry_name.lift()
         
-        self.entry_name.bind("<Return>", lambda event : eventEntry(event,"name")) # if when interacted with this button or entry and the player pressed on return do event
+        self.entry_name.bind("<Return>", lambda event : eventEntry(event,"name")) # if when interacted with this button or entry and the player pressed on return do event        
         self.header_family = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 300, height= 50)  
-        self.header_family.place(x= 220,y=210)
+        self.header_family.place(x= 270,y=190)
         self.family_text = ctk.CTkLabel(self.header_family, text = f'family name', width= 150, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 18))
         self.family_text.pack()
 
-        self.entry_family = ctk.CTkEntry(self.left_widget, placeholder_text='votre nom de famille: ...' )
-        self.entry_family.place(x= 220,y=265)
+        self.entry_family = ctk.CTkEntry(self.left_widget, placeholder_text='votre nom de famille: ...', justify= 'center', width = 150 )
+        self.entry_family.place(x= 270,y=245)
         self.entry_family.lift()
                 
         self.entry_family.bind("<Return>", lambda event : eventEntry(event,"family")) # if when interacted with this button or entry and the player pressed on return do event
-                
+    # other subs:
+        self.header_nb = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 350, height= 50)  
+        self.header_nb.place(x= 70,y= 295)
+        self.number_text = ctk.CTkLabel(self.header_nb, text = f'numéro de la carte', width= 350, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 16))
+        self.number_text.pack()
+
+        self.entry_nb = ctk.CTkEntry(self.left_widget, placeholder_text='entrer votre numéro de carte: ...', width= 350, show="*",justify= 'center'  )
+        self.entry_nb.place(x= 70,y= 345)
+        self.entry_nb.lift()
+
+        self.entry_nb.bind("<Return>", lambda event : eventEntry(event,"number")) # if when interacted with this button or entry and the player pressed on return do event        
+
+        self.header_date = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 350, height= 50)  
+        self.header_date.place(x= 70,y= 395)
+        self.date_text = ctk.CTkLabel(self.header_date, text = f'date d\'expiration', width= 150, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 16))
+        self.date_text.pack()       
+
+        self.entry_MM = ctk.CTkEntry(self.left_widget, placeholder_text='MM',justify= 'center', width= 77,  )
+        self.entry_MM.place(x= 70,y= 435)
+        self.entry_MM.lift()
+        self.entry_YY = ctk.CTkEntry(self.left_widget, placeholder_text='YY',justify= 'center', width= 77  )
+        self.entry_YY.place(x=145,y= 435)
+        self.entry_YY.lift()
+
+        self.entry_MM.bind("<Return>", lambda event : eventEntry(event,"MM")) # if when interacted with this button or entry and the player pressed on return do event        
+        self.entry_YY.bind("<Return>", lambda event : eventEntry(event,"YY")) # if when interacted with this button or entry and the player pressed on return do event        
 
 
+        self.header_postal = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 350, height= 50)  
+        self.header_postal.place(x= 270,y= 395)
+        self.postal_text = ctk.CTkLabel(self.header_postal, text = f'code postal', width= 150, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 16))
+        self.postal_text.pack()
 
+        self.entry_postal = ctk.CTkEntry(self.left_widget, placeholder_text='votre code: ...', justify= 'center', width = 150 )
+        self.entry_postal.place(x= 270,y=435)
+        self.entry_postal.lift()
+
+        self.entry_postal.bind("<Return>", lambda event : eventEntry(event,"postal")) # if when interacted with this button or entry and the player pressed on return do event        
         
-    # fix the option when u double click
+    # fix the option and ads that go behind the screen
 
             
                 
@@ -598,8 +687,7 @@ class GameScreen(ctk.CTkFrame):
             self.stats_container.destroy() 
         if hasattr(self, 'pubs_container') and self.pubs_container.winfo_exists():
                     self.pubs_container.destroy() 
-                
-
+        
         self.option_btn.configure(text = 'Option', command = self.create_panel_option)
         self.main_container.pack(expand=True, fill="both", padx=10, pady=5)
 
