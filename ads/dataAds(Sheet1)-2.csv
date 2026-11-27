@@ -1,0 +1,17 @@
+﻿ad;sound;skip;permanent;soundName;Gif;image
+underwater;TRUE;TRUE;TRUE;sfx/underwater.wav;FALSE;ads/underwater.jpeg
+comiteArt;TRUE;FALSE;TRUE;sfx/comiteArt.wav;FALSE;ads/comiteArt.jpeg
+dragon;TRUE;FALSE;TRUE;sfx/dragon.wav;FALSE;ads/dragon.jpeg
+coral;FALSE;TRUE;TRUE;sfx/coral.wav;FALSE;ads/coral.jpeg
+shark;TRUE;TRUE;TRUE;sfx/shark.wav;FALSE;ads/shark.jpeg
+octopus;FALSE;TRUE;TRUE;sfx/octopus.wav;FALSE;ads/ocotpus.jpeg
+scary;FALSE;FALSE;TRUE;sfx/scary.wav;FALSE;ads/scary.jpeg
+starfish;TRUE;TRUE;TRUE;sfx/starfish.wav;FALSE;ads/starfish.jpeg
+zones;TRUE;FALSE;TRUE;sfx/zones.wav;FALSE;ads/zones.jpeg
+shrimp;FALSE;TRUE;TRUE;sfx/shrimp.wav;FALSE;ads/shrimp.jpeg
+pretty;FALSE;FALSE;TRUE;sfx/pretty.wav;FALSE;ads/pretty.jpeg
+octoguy;TRUE;FALSE;TRUE;sfx/octoguy.wav;TRUE;ads/octoguy.gif
+puff;TRUE;FALSE;TRUE;sfx/puff.wav;TRUE;ads/puff.gif
+guyv2;TRUE;FALSE;TRUE;sfx/guyv2.wav;TRUE;ads/guyv2.gif
+changedguy;TRUE;FALSE;TRUE;sfx/changedguy.wav;TRUE;ads/changedguy.gif
+graphique;FALSE;TRUE;FALSE;sfx/graphique.wav;FALSE;ads/graphique.jpeg

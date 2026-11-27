@@ -8,7 +8,7 @@ Chaque frame est une classe, ce qui simplifie la programmation et la rend claire
 
 import customtkinter as ctk
 from classes_Émilie import User, Catch, Timer
-from classe_khadija import ImageConfig, Data, SavingSystem, GifImage,DataAds,Sounds,AdsPermanent,Music,randomAdvertisement, Card, eventWindowManager
+from classe_khadija import ImageConfig, Data, SavingSystem, GifImage,DataAds,Sounds,AdsPermanent,Music, Card, eventWindowManager,checkAdRemoval
 from PIL import Image, ImageEnhance
 import sys
 import pygame as pg
@@ -79,7 +79,7 @@ class TitleScreen(ctk.CTkFrame):
         self.quit_btn = ctk.CTkButton(self.menu_card, text='Quitter', font=btn_font, width=btn_w, height=btn_h, corner_radius=btn_rad, fg_color="#8b3a3a", hover_color="#632525", command=self.master.on_closing)    
         self.quit_btn.pack(pady=(5, 25))
         #Pubs banner propre au écran principale
-        data1 = DataAds("ads/dataV2.csv")
+        data1 = DataAds("ads/dataAds(Sheet1)-2.csv")
         self.ad1 = AdsPermanent(self.master,data1,100,100,True,1)
         self.ad2 = AdsPermanent(self.master,data1,100,100,True,2)
         self.ad3 = AdsPermanent(self.master,data1,100,100,True,3)
@@ -169,6 +169,8 @@ class GameScreen(ctk.CTkFrame):
     def __init__(self, master):
         super().__init__(master)
 
+        #list of valid card to compare with
+        self.cardValidList = [Card('MasterCard', None,None,'5167123409094140', '1227','T6J5H2'), Card('Visa',None,None,'4321555567890000', '1227','E1N9Z9'), Card('PayPal', None,None,'2134563476890110','1228','G0C9Z9')]
         self.music = Music("sfx/background.wav")
         self.music.playForever()
         # Création du la barre d'en haut (menu)
@@ -191,7 +193,10 @@ class GameScreen(ctk.CTkFrame):
          # revoir comment ne pas avoir refaire le data chaque fois
         data1 = DataAds("ads/dataV2.csv")
         self.ad4 = AdsPermanent(self.master,data1,100,100,True,4)
-        self.master.after(10000, lambda:randomAdvertisement(self.master))  
+        self.payment = False
+        self.master.payingState = False
+        checkAdRemoval(self.master,self.master.user.getUserLevel(),self.payment)
+        #self.master.after(10000, lambda:randomAdvertisement(self.master))  
 
         self.windowList = [self.ad4]
         self.master.bind('<FocusOut>', lambda event: eventWindowManager(event,self.windowList,True))        
@@ -252,7 +257,8 @@ class GameScreen(ctk.CTkFrame):
         
                            
     def create_pub_panel(self):
-        cardUser = Card(0,0,0,0,0,0)
+        self.cardUser = Card(0,0,0,0,0,0)
+        self.master.payingState = True
        # boths widgets
         self.left_widget = ctk.CTkFrame(self.pubs_container,fg_color="#cbcdc5",width=500,height=500)  
         self.left_widget.pack(side = 'left',padx= 20)
@@ -271,9 +277,54 @@ class GameScreen(ctk.CTkFrame):
 
     #right side:
 
-        def eventAcceptance(event,status):
+        def eventAcceptance(event,status,card):
             if status == "pay":
-                pass
+                for i in self.cardValidList:
+                    i.checkValidity(card)
+                    if i.getValidity() is True:
+                            self.payment = True
+                            
+                            if hasattr(self, 'windowThanks') and windowThanks.winfo_exists():
+                                     windowThanks.destroy()
+             
+                            windowThanks = ctk.CTkToplevel(self.master, fg_color= "white")
+                            windowThanks.transient(self.master)
+                                       
+                            windowThanks.geometry(f"300x300+{self.master.winfo_x() + 430}+{self.master.winfo_y() + 120}") 
+                            windowThanks.resizable(False,False)
+                            windowThanks.overrideredirect(True) # removes the small bar in the top
+                            backgroundImg= ImageConfig('assets/messagewindow.png','assets/messagewindow.png',300,300)
+                            bgImgLabel = ctk.CTkLabel(windowThanks,image=backgroundImg.getImage(),text="")
+                            bgImgLabel.place(x=0,y=0)
+
+                            text = ctk.CTkTextbox(windowThanks,fg_color="transparent")
+                            text.insert("0.0",'Merci pour le payement!')
+                            text.configure(state= "disabled")
+                            text.place(x=50, y=50)
+                            exitButtonThanks = ctk.CTkButton(windowThanks, text= "Quitter", command= lambda: windowThanks.destroy(), fg_color= "red", height= 20, width= 20)
+                            exitButtonThanks.place(x= 0, y=0)
+                            
+                            return
+                # else do error popup
+                if hasattr(self, 'windowError') and windowError.winfo_exists():
+                                                                             windowError.destroy()
+                                                     
+                windowError = ctk.CTkToplevel(self.master, fg_color= "white")
+                windowError.transient(self.master)
+                                                                               
+                windowError.geometry(f"300x250+{self.master.winfo_x() + 430}+{self.master.winfo_y() + 100}") 
+                windowError.resizable(False,False)
+                windowError.overrideredirect(True) # removes the small bar in the top
+                backgroundImg= ImageConfig('assets/messagewindow.png','assets/messagewindow.png',300,300)
+                bgImgLabel = ctk.CTkLabel(windowError,image=backgroundImg.getImage(),text="")
+                bgImgLabel.place(x=0,y=0)
+                
+                exitButtonThanks = ctk.CTkButton(windowError, text= "Quitter", command= lambda: windowError.destroy(), fg_color= "red", height= 20, width= 20,border_color="blue",border_width=2)
+                exitButtonThanks.place(x= 232, y=32)
+                        
+                    
+                                 
+                
             if status == "cancel":
                 self.on_return_fishing()
 
@@ -286,10 +337,12 @@ class GameScreen(ctk.CTkFrame):
 
         self.pay_button.bind("<Button-3>", lambda event : eventEntry(event,"pay")) # if when interacted with this button or entry and the player pressed on return do event        
 
+        self.pay_button.bind("<Button-1>", lambda event : eventAcceptance(event,"pay",self.cardUser)) # if when interacted with this button or entry and the player pressed on return do event        
+                
         self.cancel_button = ctk.CTkButton(self.pubs_container, text="annuler",font= ('Comic Sans MS', 16), fg_color= "#f1f3eb",text_color="black", bg_color="black",corner_radius= 0,border_width= 1,hover_color="#f5d0c9",height= 30)
         self.cancel_button.place(x= 770,y=405)
 
-        self.cancel_button.bind("<Button-1>", lambda event : eventAcceptance(event,"cancel")) # if when interacted with this button or entry and the player pressed on return do event        
+        self.cancel_button.bind("<Button-1>", lambda event : eventAcceptance(event,"cancel", self.cardUser)) # if when interacted with this button or entry and the player pressed on return do event        
         
 
     # options bouton
@@ -299,7 +352,7 @@ class GameScreen(ctk.CTkFrame):
         self.name_text = ctk.CTkLabel(self.header_option, text = f'type de carte', width= 150, height= 30, border_width= 1, border_color= 'black', font= ('Comic Sans MS', 16))
         self.name_text.pack()
 
-        self.option_button = ctk.CTkOptionMenu(self.left_widget, values=["MasterCard", "Visa", "PayPal"], command= cardUser.setId, button_color='white', fg_color="#e6e7e1", text_color='black', width = 150)
+        self.option_button = ctk.CTkOptionMenu(self.left_widget, values=["MasterCard", "Visa", "PayPal"], command= self.cardUser.setId, button_color='white', fg_color="#e6e7e1", text_color='black', width = 150)
         self.option_button.place(x= 70,y=145)
     # sub titles
         self.header_name = ctk.CTkFrame(self.left_widget,fg_color="#f1f3eb", width= 300, height= 50)  
@@ -310,13 +363,13 @@ class GameScreen(ctk.CTkFrame):
         def eventEntry(event,entry):
             if entry == "name":
                  # gets the string and removes extra spaces 
-                cardUser.setName(self.entry_name.get().strip())
+                self.cardUser.setName(self.entry_name.get().strip())
                 self.entry_name.configure(text_color= 'green')
             if entry == "family":
-                cardUser.setFamily(self.entry_family.get().strip())
+                self.cardUser.setFamily(self.entry_family.get().strip())
                 self.entry_family.configure(text_color= 'green')
             if entry == "number":
-                cardUser.setNumber(self.entry_nb.get().strip())
+                self.cardUser.setNumber(self.entry_nb.get().strip())
                 self.entry_nb.configure(text_color= 'green')
             if entry == "MM":
                 self.cardDate = self.entry_MM.get().strip()
@@ -327,10 +380,10 @@ class GameScreen(ctk.CTkFrame):
                 self.entry_YY.configure(text_color= 'green') 
                 self.year = True
             if entry == "postal":
-                cardUser.setPostal(self.entry_postal.get().strip())
+                self.cardUser.setPostal(self.entry_postal.get().strip())
                 self.entry_postal.configure(text_color= 'green')
             if hasattr(self,'month') and hasattr(self,'year') and hasattr(self,'cardDate'):
-                cardUser.setExpiration(self.cardDate)
+                self.cardUser.setExpiration(self.cardDate)
             
         self.entry_name = ctk.CTkEntry(self.left_widget, placeholder_text='votre nom: ...', justify= 'center', width = 150 )
         self.entry_name.place(x= 70,y=245)
@@ -683,6 +736,7 @@ class GameScreen(ctk.CTkFrame):
 
     def on_return_fishing(self):
         plt.close('all') 
+        self.master.payingState = False
         if hasattr(self, 'stats_container') and self.stats_container.winfo_exists():
             self.stats_container.destroy() 
         if hasattr(self, 'pubs_container') and self.pubs_container.winfo_exists():
@@ -690,7 +744,7 @@ class GameScreen(ctk.CTkFrame):
         
         self.option_btn.configure(text = 'Option', command = self.create_panel_option)
         self.main_container.pack(expand=True, fill="both", padx=10, pady=5)
-
+        
     def on_return(self):
 
         self.ad4.deleteBanner()
