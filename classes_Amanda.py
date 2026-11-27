@@ -79,7 +79,7 @@ class TitleScreen(ctk.CTkFrame):
         self.quit_btn = ctk.CTkButton(self.menu_card, text='Quitter', font=btn_font, width=btn_w, height=btn_h, corner_radius=btn_rad, fg_color="#8b3a3a", hover_color="#632525", command=self.master.on_closing)    
         self.quit_btn.pack(pady=(5, 25))
         #Pubs banner propre au écran principale
-        data1 = DataAds("ads/dataAds(Sheet1)-2.csv")
+        data1 = DataAds("ads/dataAds(Sheet1)-3.csv")
         self.ad1 = AdsPermanent(self.master,data1,100,100,True,1)
         self.ad2 = AdsPermanent(self.master,data1,100,100,True,2)
         self.ad3 = AdsPermanent(self.master,data1,100,100,True,3)
@@ -191,7 +191,7 @@ class GameScreen(ctk.CTkFrame):
         self.create_center_panel()
         self.create_right_panel()
          # revoir comment ne pas avoir refaire le data chaque fois
-        data1 = DataAds("ads/dataV2.csv")
+        data1 = DataAds("ads/dataAds(Sheet1)-3.csv")
         self.ad4 = AdsPermanent(self.master,data1,100,100,True,4)
         self.payment = False
         self.master.payingState = False

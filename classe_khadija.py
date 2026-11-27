@@ -490,8 +490,8 @@ def randomAdvertisement(app):
          app.after(5000, lambda:randomAdvertisement(app))
          return 
          
-    data1 = DataAds("ads/dataAds(Sheet1)-2.csv")
-    ad = AdsPermanent(app,data1,random.randint(100,400),random.randint(50,200),False,0)
+    data1 = DataAds("ads/dataAds(Sheet1)-3.csv")
+    ad = AdsPermanent(app,data1,random.randint(200,400),random.randint(200,500),False,0)
 
     if not hasattr(app, 'activeAds'): # or else it will get swept up
          app.activeAds = []# hasattr check if an object has an attribute or not,  so i gave the app a new attribute, of a list and im gonna store in the list the object ads.
@@ -588,7 +588,7 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage())         
             self.img_label.place(x = 0, y = 0)
         else:
-            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,20)
+            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,80)
                 
         popUp.resizable(False,False)
         
@@ -596,6 +596,16 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             #dont forget to add the picture
             if self.sound != None:
                 self.sound.playForever() # check this again
+                popUp.overrideredirect(True)
+                def checkButton():
+                    popUp.destroy()
+                    self.sound.stop()
+                exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: checkButton(), fg_color= "red")
+                exitButton.place(x=10 ,y= 10)
+            else:
+                popUp.overrideredirect(True)
+                exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: popUp.destroy(), fg_color= "red")
+                exitButton.place(x=10 ,y= 10)
         else:
             popUp.overrideredirect(True) # removes the small bar in the top
             self.timer = Timer(popUp,10)
@@ -609,7 +619,7 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             
             def unlockExit():
                 exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: checkButton(), fg_color= "red")
-                exitButton.pack(padx = 10, side = 'left')
+                exitButton.place(x=10 ,y= 10)
                 
             
             popUp.after((self.timer.getSeconds() * 1000) + 2 , lambda: unlockExit())
@@ -653,10 +663,10 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
 
         popUp.geometry(f"{self.width}x{self.height}+{self.x}+{self.y}") # check if the order is correct
         if self.dataAds.getAdSpecificP(self.name)["Gif"] == False:
-            self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage())         
+            self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage(), width= self.width, height= self.height)         
             self.img_label.place(x = 0, y = 0)
         else:
-            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,20)
+            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,70)
                         
         popUp.resizable(False,False)
         popUp.overrideredirect(True) # removes the small bar in the top
