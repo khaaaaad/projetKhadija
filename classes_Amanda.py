@@ -297,14 +297,10 @@ class GameScreen(ctk.CTkFrame):
                             windowThanks.geometry(f"300x300+{self.master.winfo_x() + 430}+{self.master.winfo_y() + 120}") 
                             windowThanks.resizable(False,False)
                             windowThanks.overrideredirect(True) # removes the small bar in the top
-                            backgroundImg= ImageConfig('assets/messagewindow.png','assets/messagewindow.png',300,300)
+                            backgroundImg= ImageConfig('assets/windowthanks.png','assets/windowthanks.png',300,300)
                             bgImgLabel = ctk.CTkLabel(windowThanks,image=backgroundImg.getImage(),text="")
                             bgImgLabel.place(x=0,y=0)
-
-                            text = ctk.CTkTextbox(windowThanks,fg_color="transparent")
-                            text.insert("0.0",'Merci pour le payement!')
-                            text.configure(state= "disabled")
-                            text.place(x=50, y=50)
+                                            
                             exitButtonThanks = ctk.CTkButton(windowThanks, text= "Quitter", command= lambda: windowThanks.destroy(), fg_color= "red", height= 20, width= 20)
                             exitButtonThanks.place(x= 0, y=0)
                             
