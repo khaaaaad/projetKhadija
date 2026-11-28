@@ -486,6 +486,9 @@ class Music():
           
              
 def randomAdvertisement(app):
+    if hasattr(app,'payment') and app.payment:
+             return 
+         
     if hasattr(app,'payingState') and app.payingState:
          app.after(5000, lambda:randomAdvertisement(app))
          return 
@@ -618,7 +621,8 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             
             def checkButton():
                 popUp.destroy()
-                self.sound.stop()
+                if  self.sound != None:
+                    self.sound.stop()
             
             def unlockExit():
                 exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: checkButton(), fg_color= "red")
@@ -733,13 +737,8 @@ class Card():
 
 
 
-class AdsFickle(): #objet ad fickle
-    def __init__(self,dataAds):
-        self.name = random.choice(dataAds.getAdNameListF())
-        if dataAds.getAdSpecificF(self.name)["sound"]:
-             pass
-            #self.sound = Sounds(f"sfx/{dataAds.getAdSpecificF(self.name)["soundName"]}.wav")
-        self.skippable = dataAds.getAdSpecificF(self.name)["skip"]
+
+    
 def eventWindowManager(event,ads,state):
     if state:
         for i in ads:

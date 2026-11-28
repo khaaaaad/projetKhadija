@@ -193,9 +193,9 @@ class GameScreen(ctk.CTkFrame):
          # revoir comment ne pas avoir refaire le data chaque fois
         data1 = DataAds("ads/dataAds(Sheet1)-3.csv")
         self.ad4 = AdsPermanent(self.master,data1,100,100,True,4)
-        self.payment = False
+        self.master.payment = False
         self.master.payingState = False
-        checkAdRemoval(self.master,self.master.user.getUserLevel(),self.payment)
+        checkAdRemoval(self.master,self.master.user.getUserLevel(),self.master.payment)
         #self.master.after(10000, lambda:randomAdvertisement(self.master))  
 
         self.windowList = [self.ad4]
@@ -282,11 +282,15 @@ class GameScreen(ctk.CTkFrame):
                 for i in self.cardValidList:
                     i.checkValidity(card)
                     if i.getValidity() is True:
-                            self.payment = True
+                            self.master.payment = True
                             
                             if hasattr(self, 'windowThanks') and windowThanks.winfo_exists():
                                      windowThanks.destroy()
-             
+                            if hasattr(self,'ad4') and self.ad4 != None:
+                                 self.ad4.destroy()
+                            if hasattr(self.master,'activeAds'):
+                                self.master.activeAds.clear()
+
                             windowThanks = ctk.CTkToplevel(self.master, fg_color= "white")
                             windowThanks.transient(self.master)
                                        
