@@ -88,6 +88,8 @@ class User():
         #niveau de l'utilisateur:                 0       1       2       3       4       5       6       7       8
         #total nécessaire pour changer de niveau:     1       3       8       15      24      35      48      53
         #différence avec le niveau précédent:        1       2       5       7       9       11      13      15
+        if self.nbFish == 0:
+            return False
         if self.nbFish >= (self.level + (sum(range(1, self.level+1))) * 2):
             self.level += 1
             return True

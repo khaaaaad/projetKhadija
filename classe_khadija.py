@@ -2,7 +2,7 @@
 import pandas as pd
 import random
 import customtkinter as ctk
-import matplotlib as plt
+import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from PIL import Image  # cest une librairie qui manipule les images png, jpg etc
@@ -563,19 +563,22 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             popUp.update_idletasks() # so that it doesnt show up empty (without the image)
                         
           #creation des graphiques
-            fig = plt.figure(figsize=(7, 3.5), facecolor="#9fb498")
+            fig = plt.figure(figsize=(3.0,3.0), facecolor="#8adccd")
          
             # graphique 1 - déchets
-            ax2 = plt.subplot(1, 2, 2)
+            ax2 = plt.subplot(111)
             ax2.set_facecolor("#9fb498")
-            ax2.pie([3,17,40,20,10,6,4], labels=["agriculture", "autres","emballages","construction","automobile","éléctricité / électroniques","ménages, loisirs et sports"], autopct="%1.0f%%", colors=["#66ce7f", "#dee6ed"], startangle=90)
-            ax2.set_title("Déchets plastique et polution marine")
+            ax2.pie([3,17,40,20,10,6,4], labels=["agriculture", "autres","emballages","construction","automobile","éléctricité / électroniques","ménages, loisirs et sports"],colors=["#ffb37c","#ffe77c","#e5ff7c","#7cffbb","#7cb5ff","#c07cff","#ff7cde"] ,autopct="%1.0f%%", startangle=90,textprops={'fontsize':3.5})
+            ax2.set_title("Déchets plastique et polution marine",fontsize=5)
          
             plt.tight_layout()
          
             canvas = FigureCanvasTkAgg(fig, master=popUp)
             canvas.draw()
             canvas.get_tk_widget().pack(expand=True, fill="both", padx=10, pady=10)
+            
+            exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: popUp.destroy(), fg_color= "red")
+            exitButton.place(x=10 ,y= 10)
             return popUp
          
     def createPopUp(self):
@@ -588,7 +591,7 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage())         
             self.img_label.place(x = 0, y = 0)
         else:
-            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,80)
+            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,95)
                 
         popUp.resizable(False,False)
         
