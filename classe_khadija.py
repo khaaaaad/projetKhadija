@@ -492,6 +492,8 @@ def randomAdvertisement(app):
                  if hasattr(app,'activeAds'):
                       while app.activeAds:
                            temp = app.activeAds.pop()
+                           if hasattr(temp,'sound') and temp.sound is not None:
+                                temp.sound.stop()
                            if hasattr (temp,'popUp') and temp is not None and temp.popUp.winfo_exists():
                                 temp.popUp.destroy() # it removes the ad from the list and this u remove it individualy
                  return 
