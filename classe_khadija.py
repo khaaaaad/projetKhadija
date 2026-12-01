@@ -2,6 +2,7 @@
 import pandas as pd
 import random
 import customtkinter as ctk
+import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from PIL import Image  # cest une librairie qui manipule les images png, jpg etc
@@ -485,13 +486,26 @@ class Music():
           
              
 def randomAdvertisement(app):
-    data1 = DataAds("ads/dataV2.csv")
-    ad = AdsPermanent(app,data1,random.randint(100,400),random.randint(50,200),False,0)
+    if hasattr(app,'payment') and app.payment:
+             return 
+    if hasattr(app,'user') and app.user.getUserLevel() >= 1:
+                 if hasattr(app,'activeAds'):
+                      while app.activeAds:
+                           temp = app.activeAds.pop()
+                           if hasattr (temp,'popUp') and temp is not None and temp.popUp.winfo_exists():
+                                temp.popUp.destroy() # it removes the ad from the list and this u remove it individualy
+                 return 
+    if hasattr(app,'payingState') and app.payingState:
+         app.after(5000, lambda:randomAdvertisement(app))
+         return 
+         
+    data1 = DataAds("ads/dataAds(Sheet1)-3.csv")
+    ad = AdsPermanent(app,data1,random.randint(200,400),random.randint(200,500),False,0)
 
     if not hasattr(app, 'activeAds'): # or else it will get swept up
          app.activeAds = []# hasattr check if an object has an attribute or not,  so i gave the app a new attribute, of a list and im gonna store in the list the object ads.
-         app.activeAds.append(ad) # winfo_exists tells us if the window is active or not
-    app.activeAds = [adTemp for adTemp in app.activeAds if adTemp.show().winfo_exists()] #removes the closed ads from the list (its checking the show which returns a popUp so the window Frame of the popup)
+    app.activeAds.append(ad) # winfo_exists tells us if the window is active or not
+    app.activeAds = [adTemp for adTemp in app.activeAds if adTemp.winfo_exists()] #removes the closed ads from the list (its checking the show which returns a popUp so the window Frame of the popup)
 
              
     delay = random.randint(15000, 30000)
@@ -502,34 +516,43 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
         super().__init__(master)
         self.master = master
 
-        self.name = str(random.choice(dataAds.getAdNameListP()))
-        self.sound = None
-        self.soundName = dataAds.getAdSpecificP(self.name)["soundName"]
-        self.banner = banner
-        self.order = order
-
-        if dataAds.getAdSpecificP(self.name)["sound"]:
-           self.sound = Sounds(f"{self.soundName}")   
-
-        self.skippable = dataAds.getAdSpecificP(self.name)["skip"]
-        self.height = height
-        self.width = width
-        self.x = 0
-        self.y = 0
-        self.dataAds = dataAds
-        self.imageFile = dataAds.getAdSpecificP(self.name)["image"] #image link
-
-        if self.dataAds.getAdSpecificP(self.name)["Gif"] == False:
-            self.image = ImageConfig(self.imageFile, self.imageFile,self.width,self.height)       
-            self.img_label = None
-
-        if self.banner == False:
-            self.x = random.randint(0,800) # check what it is exactly
-            self.y = random.randint(0,400)
-            self.popUp = self.createPopUp()
-            self.show()
+        self.name = str(random.choice(dataAds.getAllNamesList()))
+        if not self.name in dataAds.getAdNameListP():
+             self.state= False
         else:
-            self.popUp = self.createBanner()
+             self.state =True 
+
+        if self.state == True:
+
+            self.sound = None
+            self.soundName = dataAds.getAdSpecificP(self.name)["soundName"]
+            self.banner = banner
+            self.order = order
+
+            if dataAds.getAdSpecificP(self.name)["sound"]:
+                self.sound = Sounds(f"{self.soundName}")   
+
+            self.skippable = dataAds.getAdSpecificP(self.name)["skip"]
+            self.height = height
+            self.width = width
+            self.x = 0
+            self.y = 0
+            self.dataAds = dataAds
+            self.imageFile = dataAds.getAdSpecificP(self.name)["image"] #image link
+
+            if self.dataAds.getAdSpecificP(self.name)["Gif"] == False:
+                self.image = ImageConfig(self.imageFile, self.imageFile,self.width,self.height)       
+                self.img_label = None
+
+            if self.banner == False:
+                self.x = random.randint(0,800) # check what it is exactly
+                self.y = random.randint(0,400)
+                self.popUp = self.createPopUp()
+                self.show()
+            else:
+                self.popUp = self.createBanner()
+        else:
+             self.popUp = self.createGraph()
 
         
         
@@ -537,6 +560,36 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
         '''
         if skippable then add an exit if not make it so the user has to wait at least 30 seconds before they can get rid of it
         '''
+    def createGraph(self):
+            popUp = None
+            self.master.update_idletasks() # assures that the ad1 behaves like the others because it creates the window too fast. so like this is like telling the program to take a breather before doing things
+            popUp = ctk.CTkToplevel(self.master, fg_color= "white")
+            popUp.transient(self.master)
+                       
+            popUp.geometry(f"300x300+100+50") # check if the order is correct
+            popUp.resizable(False,False)
+            popUp.overrideredirect(True) # removes the small bar in the top
+            popUp.update_idletasks() # so that it doesnt show up empty (without the image)
+                        
+          #creation des graphiques
+            fig = plt.figure(figsize=(3.0,3.0), facecolor="#8adccd")
+         
+            # graphique 1 - déchets
+            ax2 = plt.subplot(111)
+            ax2.set_facecolor("#9fb498")
+            ax2.pie([3,17,40,20,10,6,4], labels=["agriculture", "autres","emballages","construction","automobile","éléctricité / électroniques","ménages, loisirs et sports"],colors=["#ffb37c","#ffe77c","#e5ff7c","#7cffbb","#7cb5ff","#c07cff","#ff7cde"] ,autopct="%1.0f%%", startangle=90,textprops={'fontsize':3.5})
+            ax2.set_title("Déchets plastique et polution marine",fontsize=5)
+         
+            plt.tight_layout()
+         
+            canvas = FigureCanvasTkAgg(fig, master=popUp)
+            canvas.draw()
+            canvas.get_tk_widget().pack(expand=True, fill="both", padx=10, pady=10)
+            
+            exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: popUp.destroy(), fg_color= "red")
+            exitButton.place(x=10 ,y= 10)
+            return popUp
+         
     def createPopUp(self):
         popUp = None
         popUp = ctk.CTkToplevel(self.master, fg_color= "white")
@@ -547,7 +600,7 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage())         
             self.img_label.place(x = 0, y = 0)
         else:
-            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,20)
+            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,95)
                 
         popUp.resizable(False,False)
         
@@ -555,6 +608,16 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             #dont forget to add the picture
             if self.sound != None:
                 self.sound.playForever() # check this again
+                popUp.overrideredirect(True)
+                def checkButton():
+                    popUp.destroy()
+                    self.sound.stop()
+                exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: checkButton(), fg_color= "red")
+                exitButton.place(x=10 ,y= 10)
+            else:
+                popUp.overrideredirect(True)
+                exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: popUp.destroy(), fg_color= "red")
+                exitButton.place(x=10 ,y= 10)
         else:
             popUp.overrideredirect(True) # removes the small bar in the top
             self.timer = Timer(popUp,10)
@@ -564,11 +627,12 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
             
             def checkButton():
                 popUp.destroy()
-                self.sound.stop()
+                if  self.sound != None:
+                    self.sound.stop()
             
             def unlockExit():
                 exitButton = ctk.CTkButton(popUp, text= "Quitter", command= lambda: checkButton(), fg_color= "red")
-                exitButton.pack(padx = 10, side = 'left')
+                exitButton.place(x=10 ,y= 10)
                 
             
             popUp.after((self.timer.getSeconds() * 1000) + 2 , lambda: unlockExit())
@@ -577,26 +641,29 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
         return popUp
     def createBanner(self):
         popUp = None
+        self.master.update_idletasks() # assures that the ad1 behaves like the others because it creates the window too fast. so like this is like telling the program to take a breather before doing things
         popUp = ctk.CTkToplevel(self.master, fg_color= "white")
         popUp.transient(self.master)
+
+        
         if self.order == 1 : # ad number one will be at the bottom
-            self.x = 250
-            self.y = 250
+            self.x = self.master.winfo_x() + 10
+            self.y = self.master.winfo_y() + 70
             self.width = 100
             self.height = 400
         elif self.order == 2:
-            self.x = 1120
-            self.y = 250
+            self.x = self.master.winfo_x() + 890 
+            self.y = self.master.winfo_y() + 70
             self.width = 100
             self.height = 400
         elif self.order == 3:
-            self.x = 485
-            self.y = 675
+            self.x = self.master.winfo_x() + 250
+            self.y = self.master.winfo_y() + 510
             self.width = 500
             self.height = 50
         elif self.order == 4:
-            self.x = 725
-            self.y = 165
+            self.x = self.master.winfo_x() + 485 # le winfo gets the exact coordinated of the window in real time
+            self.y = self.master.winfo_y() - 15
             self.width = 300
             self.height = 20
         elif self.order == 5:
@@ -609,10 +676,10 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
 
         popUp.geometry(f"{self.width}x{self.height}+{self.x}+{self.y}") # check if the order is correct
         if self.dataAds.getAdSpecificP(self.name)["Gif"] == False:
-            self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage())         
+            self.img_label = ctk.CTkLabel(popUp, text = '', image = self.image.getImage(), width= self.width, height= self.height)         
             self.img_label.place(x = 0, y = 0)
         else:
-            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,20)
+            self.gifImg = GifImage(popUp, self.imageFile,0,0,self.width,self.height,70)
                         
         popUp.resizable(False,False)
         popUp.overrideredirect(True) # removes the small bar in the top
@@ -624,20 +691,85 @@ class AdsPermanent(ctk.CTkFrame): # objet ad permanent
     def deleteBanner(self):
         self.popUp.update_idletasks() # removes the spike, smoother transition
         self.popUp.destroy()
+
    
-        
              
         
+class Card():
+    def __init__(self,id,name,family,number,expiration,postal):
+        self.id = id
+        self.name = name
+        self.family = family
+        self.number = number
+        self.expiration = expiration
+        self.postal = postal
+        self.valid = False
+
+    def setId(self, id):
+        self.id = id
+    def setName(self, name):
+        self.name = name
+    def setFamily(self, family):
+        self.family = family
+    def setNumber(self, number):
+        self.number = number
+    def setExpiration(self, expiration):
+        self.expiration = expiration
+    def setPostal(self, postal):
+        self.postal = postal
+    def setValid(self, valid):
+        self.valid = valid
+    #getters
+    def getId(self):
+        return self.id
+    def getName(self):
+            return self.name
+    def getFamily(self):
+            return self.family
+    def getNumber(self):
+            return self.number
+    def getExpiration(self):
+            return self.expiration
+    def getPostal(self):
+            return self.postal
+    def getValidity(self):
+         return self.valid
+    
+    def checkValidity(self, card):
+        if card.getId() == self.getId() and card.getNumber() == self.getNumber() and card.getExpiration() == self.getExpiration() and card.getPostal() == self.getPostal():
+            self.setValid(True)
+            
+        return
 
 
-class AdsFickle(): #objet ad fickle
-    def __init__(self,dataAds):
-        self.name = random.choice(dataAds.getAdNameListF())
-        if dataAds.getAdSpecificF(self.name)["sound"]:
-             pass
-            #self.sound = Sounds(f"sfx/{dataAds.getAdSpecificF(self.name)["soundName"]}.wav")
-        self.skippable = dataAds.getAdSpecificF(self.name)["skip"]
-   
+
+
+    
+def eventWindowManager(event,ads,state):
+    if state:
+        for i in ads:
+            if isinstance(i, AdsPermanent):
+                i.show().withdraw()
+            if not isinstance(i, AdsPermanent):
+                            i.withdraw()
+    if state == False:
+        for i in ads:
+            if isinstance(i, AdsPermanent):
+                i.show().deiconify()
+                i.show().lift()
+            else:
+                 i.deiconify()
+                 i.lift()
+def checkAdRemoval(app,level,payment):
+
+    if (level >= 1) or (payment == True ): # change this
+        return
+    else:
+        app.after(10000, lambda:randomAdvertisement(app))  
+         
+ 
+        
+
 #app = ctk.CTk()
 pg.mixer.init()
 #app.geometry("800x400")
@@ -660,8 +792,6 @@ pg.mixer.init()
 #soundtest = Sounds("sfx/tester3.wav")
 #soundtest = pg.mixer.Sound("sfx/tester3.wav")
 #soundtest.play()
-
-
 
 #data1 = DataAds("ads/dataAds(Sheet1).csv") #jsp honestly
 #print(data1.getFishEncyclopedia())
