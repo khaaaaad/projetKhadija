@@ -488,7 +488,13 @@ class Music():
 def randomAdvertisement(app):
     if hasattr(app,'payment') and app.payment:
              return 
-         
+    if hasattr(app,'user') and app.user.getUserLevel() >= 1:
+                 if hasattr(app,'activeAds'):
+                      while app.activeAds:
+                           temp = app.activeAds.pop()
+                           if hasattr (temp,'popUp') and temp is not None and temp.popUp.winfo_exists():
+                                temp.popUp.destroy() # it removes the ad from the list and this u remove it individualy
+                 return 
     if hasattr(app,'payingState') and app.payingState:
          app.after(5000, lambda:randomAdvertisement(app))
          return 
@@ -755,7 +761,7 @@ def eventWindowManager(event,ads,state):
                  i.deiconify()
                  i.lift()
 def checkAdRemoval(app,level,payment):
-# also doesnt work um
+
     if (level >= 1) or (payment == True ): # change this
         return
     else:

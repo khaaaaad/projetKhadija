@@ -196,6 +196,9 @@ class GameScreen(ctk.CTkFrame):
         self.master.payment = False
         self.master.payingState = False
         checkAdRemoval(self.master,self.master.user.getUserLevel(),self.master.payment)
+        if self.master.user.getUserLevel() >= 1 and hasattr(self,'ad4') and self.ad4 is not None:
+             self.ad4.destroy()
+             self.ad4 = None
         #self.master.after(10000, lambda:randomAdvertisement(self.master))  
 
         self.windowList = [self.ad4]
